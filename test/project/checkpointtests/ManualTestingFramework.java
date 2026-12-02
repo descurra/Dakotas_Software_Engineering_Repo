@@ -15,18 +15,29 @@ import edu.softwareeng.sample.FileOutputConfig; OutputConfig
 import project.api.webservercalcapi.WebCalculateAPI;
 import project.api.webservercalcapi.ConceptualAPIImplementation;
 
+import project.api.coordination.UserCompEngAPI;
+import project.api.coordination.user.JobRequest;
+import project.api.coordination.NetworkAPIImplementation;
+
+import project.api.compdatastoreapi.ComputeDatabaseAPI;
+import project.api.compdatastoreapi.ProcessAPIImplementation;
+import configurations.InputConfig;
+import configurations.OutputConfig; 
+
+import project.api.coordination.user.JobRequest;
+import project.api.coordination.JobRequestImp;
+
+
+/*
+import project.api.coordination.user.JobRequest;
+import project.api.coordination.JobRequestImp;
+
 import project.api.usercomputeengineapi.UserComputeAPI;
 import project.api.usercomputeengineapi.user.JobRequest;
 import project.api.usercomputeengineapi.NetworkAPIImplementation;
 
-import project.api.compdatastoreapi.ComputeDatabaseAPI;
-import project.api.compdatastoreapi.ProcessAPIImplementation;
 
-import configurations.InputConfig;
-import configurations.OutputConfig; 
-
-import project.api.usercomputeengineapi.user.JobRequest;
-import project.api.usercomputeengineapi.JobRequestImp;
+*/
 
  
 
@@ -52,7 +63,7 @@ public class ManualTestingFramework {
         ComputeDatabaseAPI processAPI = new ProcessAPIImplementation();
 
         //Network API Implementation
-        UserComputeAPI networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);
+        UserCompEngAPI networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);
 
 
 

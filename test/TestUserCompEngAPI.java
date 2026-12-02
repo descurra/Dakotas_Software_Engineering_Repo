@@ -7,24 +7,19 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import project.api.usercomputeengineapi.NetworkAPIImplementation;
-import project.api.usercomputeengineapi.UserComputeAPI;
-import project.api.usercomputeengineapi.user.JobRequest;
-import project.api.usercomputeengineapi.webserver.JobResponse;
 
-/*
 import project.api.coordination.NetworkAPIImplementation;
-import project.api.coordination.UserComputeAPI;
+import project.api.coordination.UserCompEngAPI;
 import project.api.coordination.user.JobRequest;
 import project.api.coordination.jobhandler.JobResponse;
 
 
-*/
+
 
 
 //usercomputeapi -> coordination
 //webserver -> jobhandler
-//UserComputeAPI -> UserCompEngineAPI
+//UserComputeAPI -> UserCompEngAPI
 
 import static org.mockito.Mockito.when;
 public class TestUserCompEngAPI{
@@ -34,7 +29,7 @@ public class TestUserCompEngAPI{
     @Test
     void testJobRequest() throws Exception{
 
-        UserComputeAPI mockNetworkAPI = Mockito.mock(UserComputeAPI.class); //Mocking Network API
+        UserCompEngAPI mockNetworkAPI = Mockito.mock(UserCompEngAPI.class); //Mocking Network API
         NetworkAPIImplementation jobRequestNAI = new NetworkAPIImplementation(mockNetworkAPI); //Implemeneting mock API, assigning to variable JobRequestNAI
 
         JobRequest mockJob = Mockito.mock(JobRequest.class); //Mocking Job Request
@@ -53,7 +48,7 @@ public class TestUserCompEngAPI{
 
     @Test
     void testJobResponse() throws Exception{
-        UserComputeAPI mockNetworkAPI = Mockito.mock(UserComputeAPI.class);
+        UserCompEngAPI mockNetworkAPI = Mockito.mock(UserCompEngAPI.class);
         NetworkAPIImplementation jobResponseNAI = new NetworkAPIImplementation(mockNetworkAPI);
 
         JobRequest mockJob = Mockito.mock(JobRequest.class); //Mock job to test if reponse works
