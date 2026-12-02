@@ -3,13 +3,13 @@ import java.util.List;
 
 import configurations.InputConfig;
 import configurations.OutputConfig;
-import project.api.compdatastoreapi.ComputeDatabaseAPI;
-import project.api.compdatastoreapi.calculate.Data;
-import project.api.compdatastoreapi.calculate.Location;
-import project.api.compdatastoreapi.datastorage.DataStorage;
-import project.api.compdatastoreapi.datastorage.WriteResponse;
+import project.api.datastorage.CompEngDatastoreAPI;
+import project.api.datastorage.jobhandler.Data;
+import project.api.datastorage.jobhandler.Location;
+import project.api.datastorage.datastore.DataStorage;
+import project.api.datastorage.datastore.WriteResponse;
 
-public class InMemoryDataStore implements ComputeDatabaseAPI{
+public class InMemoryDataStore implements CompEngDatastoreAPI{
 
     public InMemoryDataStore() {
     }

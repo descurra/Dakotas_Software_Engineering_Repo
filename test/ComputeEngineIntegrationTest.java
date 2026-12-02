@@ -10,12 +10,21 @@ import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import project.api.usercomputeengineapi.NetworkAPIImplementation;
-import project.api.webservercalcapi.ConceptualAPIImplementation;
-import project.api.usercomputeengineapi.UserComputeAPI;
-import project.api.webservercalcapi.WebCalculateAPI;
+import project.api.coordination.NetworkAPIImplementation;
+import project.api.computation.ConceptualAPIImplementation;
+import project.api.coordination.UserCompEngAPI;
+import project.api.computation.JobHandleCalcAPI;
 import project.checkpointtests.InMemoryInputConfig;
 import project.checkpointtests.InMemoryOutputConfig;
+
+
+/*
+import project.api.coordination.NetworkAPIImplementation;
+import project.api.computation.ConceptualAPIImplementation;
+import project.api.coordination.UserCompEngAPI;
+import project.api.computation.JobHandleCalcAPI;
+
+*/
 
 
 public class ComputeEngineIntegrationTest{

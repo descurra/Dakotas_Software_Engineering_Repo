@@ -12,21 +12,32 @@ import edu.softwareeng.sample.FileInputConfig; InputConfig
 import edu.softwareeng.sample.FileOutputConfig; OutputConfig
 */
 
-import project.api.webservercalcapi.WebCalculateAPI;
-import project.api.webservercalcapi.ConceptualAPIImplementation;
+import project.api.computation.JobHandleCalcAPI;
+import project.api.computation.ConceptualAPIImplementation;
+
+import project.api.coordination.UserCompEngAPI;
+import project.api.coordination.user.JobRequest;
+import project.api.coordination.NetworkAPIImplementation;
+
+import project.api.datastorage.CompEngDatastoreAPI;
+import project.api.datastorage.ProcessAPIImplementation;
+import configurations.InputConfig;
+import configurations.OutputConfig; 
+
+import project.api.coordination.user.JobRequest;
+import project.api.coordination.JobRequestImp;
+
+
+/*
+import project.api.coordination.user.JobRequest;
+import project.api.coordination.JobRequestImp;
 
 import project.api.usercomputeengineapi.UserComputeAPI;
 import project.api.usercomputeengineapi.user.JobRequest;
 import project.api.usercomputeengineapi.NetworkAPIImplementation;
 
-import project.api.compdatastoreapi.ComputeDatabaseAPI;
-import project.api.compdatastoreapi.ProcessAPIImplementation;
 
-import configurations.InputConfig;
-import configurations.OutputConfig; 
-
-import project.api.usercomputeengineapi.user.JobRequest;
-import project.api.usercomputeengineapi.JobRequestImp;
+*/
 
  
 
@@ -46,13 +57,13 @@ public class ManualTestingFramework {
         // of all 3 APIs
 
         //Conceptual API implementation 
-        WebCalculateAPI conceptualAPI = new ConceptualAPIImplementation();
+        JobHandleCalcAPI conceptualAPI = new ConceptualAPIImplementation();
        
         //Process API Implementation
-        ComputeDatabaseAPI processAPI = new ProcessAPIImplementation();
+        CompEngDatastoreAPI processAPI = new ProcessAPIImplementation();
 
         //Network API Implementation
-        UserComputeAPI networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);
+        UserCompEngAPI networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);
 
 
 
