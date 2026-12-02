@@ -7,39 +7,27 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import project.api.webservercalcapi.calculate.Solution;
-import project.api.webservercalcapi.webserver.Comp;
-import project.api.webservercalcapi.WebCalculateAPI;
-import project.api.webservercalcapi.ConceptualAPIImplementation;
+import project.api.computation.calculate.Solution;
+import project.api.computation.jobhandler.Computation;
+import project.api.computation.JobHandleCalcAPI;
+import project.api.computation.ConceptualAPIImplementation;
 
-
-
-/*
-import project.api.compuatation.calculate.Solution;
-import project.api.compuatation.jobhandler.Comp;
-import project.api.compuatation.JobHandleCalcAPI;
-import project.api.compuatation.ConceptualAPIImplementation;
-
-WebCalculateAPI -> JobHandleCalcAPI
-webservercalapi -> compuatation
-
-*/
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-public class TestWebServerCalAPI{
+public class TestJobHandlerCalcAPI{
     @Test
     void testSolution() throws Exception{
-        WebCalculateAPI mockConceptualAPI = Mockito.mock(WebCalculateAPI.class);
+        JobHandleCalcAPI mockConceptualAPI = Mockito.mock(JobHandleCalcAPI.class);
         ConceptualAPIImplementation solutionCAI = new ConceptualAPIImplementation(mockConceptualAPI);
 
-        Comp mockComp = mock(Comp.class);
+        Computation mockComp = mock(Computation.class);
         Solution mockSolution = mock(Solution.class);
         when(mockSolution.getResult()).thenReturn(30);
 
         when(mockConceptualAPI.computeResult(mockComp)).thenReturn(mockSolution);
-        Solution actualSolution = solutionCAI.computeResult(Mockito.mock(Comp.class));
+        Solution actualSolution = solutionCAI.computeResult(Mockito.mock(Computation.class));
 
         Assertions.assertEquals(30, mockSolution.getResult());
         Assertions.assertNotNull(actualSolution);
@@ -47,10 +35,10 @@ public class TestWebServerCalAPI{
 
     @Test
     void testComp() throws Exception{
-        WebCalculateAPI mockConceptualAPI = Mockito.mock(WebCalculateAPI.class);
+        JobHandleCalcAPI mockConceptualAPI = Mockito.mock(JobHandleCalcAPI.class);
         ConceptualAPIImplementation compCAI = new ConceptualAPIImplementation(mockConceptualAPI);
 
-        Comp mockComp = mock(Comp.class);
+        Computation mockComp = mock(Computation.class);
         when(mockComp.getExpression()).thenReturn("mock_expression");
 
         compCAI.computeResult(mockComp);

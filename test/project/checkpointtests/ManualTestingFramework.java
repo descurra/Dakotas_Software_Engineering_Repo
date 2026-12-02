@@ -12,8 +12,8 @@ import edu.softwareeng.sample.FileInputConfig; InputConfig
 import edu.softwareeng.sample.FileOutputConfig; OutputConfig
 */
 
-import project.api.webservercalcapi.WebCalculateAPI;
-import project.api.webservercalcapi.ConceptualAPIImplementation;
+import project.api.computation.JobHandleCalcAPI;
+import project.api.computation.ConceptualAPIImplementation;
 
 import project.api.coordination.UserCompEngAPI;
 import project.api.coordination.user.JobRequest;
@@ -57,7 +57,7 @@ public class ManualTestingFramework {
         // of all 3 APIs
 
         //Conceptual API implementation 
-        WebCalculateAPI conceptualAPI = new ConceptualAPIImplementation();
+        JobHandleCalcAPI conceptualAPI = new ConceptualAPIImplementation();
        
         //Process API Implementation
         ComputeDatabaseAPI processAPI = new ProcessAPIImplementation();
