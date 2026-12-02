@@ -1,5 +1,6 @@
 //SMOKE TEST FOR API 1
 //USER <--> COMPUTE ENGINE
+//COORDINATION COMPONENT
 //Testing: Job Request and Job Response, 
 
 import org.junit.jupiter.api.Assertions;
@@ -10,6 +11,20 @@ import project.api.usercomputeengineapi.NetworkAPIImplementation;
 import project.api.usercomputeengineapi.UserComputeAPI;
 import project.api.usercomputeengineapi.user.JobRequest;
 import project.api.usercomputeengineapi.webserver.JobResponse;
+
+/*
+import project.api.coordination.NetworkAPIImplementation;
+import project.api.coordination.UserComputeAPI;
+import project.api.coordination.user.JobRequest;
+import project.api.coordination.jobhandler.JobResponse;
+
+
+*/
+
+
+//usercomputeapi -> coordination
+//webserver -> jobhandler
+//UserComputeAPI -> UserCompEngineAPI
 
 import static org.mockito.Mockito.when;
 public class TestUserCompEngAPI{

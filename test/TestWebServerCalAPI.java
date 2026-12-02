@@ -1,4 +1,5 @@
 //SMOKE TEST FOR API 3
+//COMPUTATION COMPONENT
 //Components within compute engine
 //Testing: Soltion, Comp
 
@@ -6,12 +7,23 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-
-
 import project.api.webservercalcapi.calculate.Solution;
 import project.api.webservercalcapi.webserver.Comp;
 import project.api.webservercalcapi.WebCalculateAPI;
 import project.api.webservercalcapi.ConceptualAPIImplementation;
+
+
+
+/*
+import project.api.compuatation.calculate.Solution;
+import project.api.compuatation.jobhandler.Comp;
+import project.api.compuatation.JobHandleCalcAPI;
+import project.api.compuatation.ConceptualAPIImplementation;
+
+WebCalculateAPI -> JobHandleCalcAPI
+webservercalapi -> compuatation
+
+*/
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;

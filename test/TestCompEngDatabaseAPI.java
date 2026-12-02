@@ -1,4 +1,5 @@
 //SMOKE TEST FOR API 2
+//DATA STORAGE COMPONENT
 //Testing: location, data, writeResponse
 
 import java.util.Arrays;
@@ -12,6 +13,20 @@ import project.api.compdatastoreapi.calculate.Location;
 import project.api.compdatastoreapi.datastorage.WriteResponse;
 import project.api.compdatastoreapi.ComputeDatabaseAPI;
 import project.api.compdatastoreapi.ProcessAPIImplementation;
+
+
+/*
+import project.api.datastorage.jobahandler.Data;
+import project.api.datastorage.jobhandler.Location;
+import project.api.datastorage.datastore.WriteResponse;
+import project.api.datastorage.ComputeDatabaseAPI;
+import project.api.datastorage.ProcessAPIImplementation;
+
+
+compdatastoreapi -> computation
+datastorage -> jobhandler
+
+*/
 
 import static org.mockito.Mockito.when;
 
