@@ -19,8 +19,8 @@ import project.api.coordination.UserCompEngAPI;
 import project.api.coordination.user.JobRequest;
 import project.api.coordination.NetworkAPIImplementation;
 
-import project.api.compdatastoreapi.ComputeDatabaseAPI;
-import project.api.compdatastoreapi.ProcessAPIImplementation;
+import project.api.datastorage.CompEngDatastoreAPI;
+import project.api.datastorage.ProcessAPIImplementation;
 import configurations.InputConfig;
 import configurations.OutputConfig; 
 
@@ -60,7 +60,7 @@ public class ManualTestingFramework {
         JobHandleCalcAPI conceptualAPI = new ConceptualAPIImplementation();
        
         //Process API Implementation
-        ComputeDatabaseAPI processAPI = new ProcessAPIImplementation();
+        CompEngDatastoreAPI processAPI = new ProcessAPIImplementation();
 
         //Network API Implementation
         UserCompEngAPI networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);

@@ -1,8 +1,8 @@
 package project.api.coordination;
 
-import project.api.compdatastoreapi.ComputeDatabaseAPI;
 import project.api.computation.JobHandleCalcAPI;
 import project.api.coordination.user.JobRequest;
+import project.api.datastorage.CompEngDatastoreAPI;
 import project.api.coordination.jobhandler.JobResponse;
 
 public class NetworkAPIImplementation implements UserCompEngAPI{
@@ -15,7 +15,7 @@ public class NetworkAPIImplementation implements UserCompEngAPI{
         this.networkAPI = networkAPI;
     }
 
-    public NetworkAPIImplementation(ComputeDatabaseAPI processAPI, JobHandleCalcAPI conceptualAPI) {
+    public NetworkAPIImplementation(CompEngDatastoreAPI processAPI, JobHandleCalcAPI conceptualAPI) {
         this.networkAPI = null;
         //TODO Auto-generated constructor stub
     }

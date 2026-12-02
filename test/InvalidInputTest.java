@@ -10,16 +10,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import project.api.compdatastoreapi.ComputeDatabaseAPI;
-import project.api.compdatastoreapi.ProcessAPIImplementation;
-import project.api.compdatastoreapi.calculate.Location;
+import project.api.datastorage.CompEngDatastoreAPI;
+import project.api.datastorage.ProcessAPIImplementation;
+import project.api.datastorage.jobhandler.Location;
 
 public class InvalidInputTest  {
 
     //Test for values <= 0
     @Test 
     void testBelowOne() throws Exception{
-        ComputeDatabaseAPI mockProcessAPI = Mockito.mock(ComputeDatabaseAPI.class); //Mocking Process API
+        CompEngDatastoreAPI mockProcessAPI = Mockito.mock(CompEngDatastoreAPI.class); //Mocking Process API
         ProcessAPIImplementation dataPAI = new ProcessAPIImplementation(mockProcessAPI); //Implementing mock API, assigning to variable LocationPAI
 
         Location mockLocation = Mockito.mock(Location.class);
@@ -34,7 +34,7 @@ public class InvalidInputTest  {
     //Test for values > 10000
     @Test 
     void testOverTenThousand() throws Exception{
-        ComputeDatabaseAPI mockProcessAPI = Mockito.mock(ComputeDatabaseAPI.class); //Mocking Process API
+        CompEngDatastoreAPI mockProcessAPI = Mockito.mock(CompEngDatastoreAPI.class); //Mocking Process API
         ProcessAPIImplementation dataPAI = new ProcessAPIImplementation(mockProcessAPI); //Implementing mock API, assigning to variable LocationPAI
 
         Location mockLocation = Mockito.mock(Location.class);
