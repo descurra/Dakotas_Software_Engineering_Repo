@@ -1,4 +1,4 @@
-public class check5inttest {
+public class Checkpoint5IntegrationTest {
     //check exception handling
 
     //verify that if an exception is thrown in one component,
