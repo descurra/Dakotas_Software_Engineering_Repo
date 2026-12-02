@@ -25,12 +25,23 @@ public class ConceptualAPIImplementation implements WebCalculateAPI{
         return null;
     }
 
-    //3) Pass intergers to  ConceptualAPI implementation
+
+    //Step 1 
+    //Validation
+    public void doComputeResult(Comp cal){
+        computeResult(cal);
+    }
+
+    //Step 2
+    //Pass intergers to  ConceptualAPI implementation
     @Override
     public Solution computeResult(Comp cal) {
         return conceptualAPI.computeResult(cal);
 
     }
+
+
+    
 
     
 

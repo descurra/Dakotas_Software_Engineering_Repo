@@ -18,7 +18,7 @@ public class NetworkAPIImplementation implements UserComputeAPI {
     private final UserComputeAPI networkAPI;
 
 
-//1) Recieve request to start computation and returQQn result status
+    //Recieve request to start computation and return result status
     public NetworkAPIImplementation( UserComputeAPI networkAPI) {
         this.networkAPI = networkAPI;
     }
@@ -28,7 +28,16 @@ public class NetworkAPIImplementation implements UserComputeAPI {
         //TODO Auto-generated constructor stub
     }
 
-    //2) Request ProcessAPI implementation to read in input from user specified location
+
+    //Step 1 
+    //Validation
+    public void doSubmitJob(JobRequest job){
+        submitJob(job);
+    }
+
+
+    // Step 2
+    // Request ProcessAPI implementation to read in input from user specified location
     @Override
     public JobResponse submitJob(JobRequest job) {
         return networkAPI.submitJob(job);
