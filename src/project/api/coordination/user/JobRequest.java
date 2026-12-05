@@ -9,5 +9,10 @@ public interface JobRequest {
     InputConfig getInputConfig();
     OutputConfig getOutputConfig();
     char getDelimiter();
+
+
+    Object getInputFilePath();
+    Object getOutputFilePath();
+    Object getComputationType();
     
 }

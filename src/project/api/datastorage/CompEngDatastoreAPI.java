@@ -14,7 +14,7 @@ public interface CompEngDatastoreAPI {
     List<Integer> readData(Location read);
     WriteResponse writeData(Data write);
     List<Integer> read(InputConfig inputConfig);
-    boolean write(OutputConfig outputConfig, List<String> data);
+    List<String> write(OutputConfig outputConfig, List<String> data);
     
 //only need read and write
 //reading from location

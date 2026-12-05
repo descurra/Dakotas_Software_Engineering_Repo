@@ -4,4 +4,5 @@ public interface JobResponse {
     String getJobId(); 
     String getJobStatus();
     String getJobResult();
+    boolean isSuccess();
 }
