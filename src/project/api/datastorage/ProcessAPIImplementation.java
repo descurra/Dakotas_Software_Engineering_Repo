@@ -32,7 +32,7 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
     private final String defaultOutputPath;
 
     public ProcessAPIImplementation(CompEngDatastoreAPI processAPI) {
-        this.processAPI = processAPI ;
+        this.processAPI = processAPI;
         this.defaultOutputPath = "output.txt";
     }
 
