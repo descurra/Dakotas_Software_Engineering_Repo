@@ -1,66 +1,63 @@
-//INTEGRATION TEST FOR COMPUTE ENGINE 
-//Use implementations
-//Use test-only data store
-//Give test input data: [1, 10, 25]
-//Add validation to check if the output is correct
-
 import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import project.api.coordination.NetworkAPIImplementation;
 import project.api.computation.ConceptualAPIImplementation;
-import project.api.coordination.UserCompEngAPI;
-import project.api.computation.JobHandleCalcAPI;
+import project.api.computation.jobhandler.Computation;
+import project.api.computation.calculate.Solution;
 import project.checkpointtests.InMemoryInputConfig;
 import project.checkpointtests.InMemoryOutputConfig;
 
-
-/*
-import project.api.coordination.NetworkAPIImplementation;
-import project.api.computation.ConceptualAPIImplementation;
-import project.api.coordination.UserCompEngAPI;
-import project.api.computation.JobHandleCalcAPI;
-
-*/
-
-
-public class ComputeEngineIntegrationTest{
+public class ComputeEngineIntegrationTest {
 
     @Test
-    public void testComputeEngine(){
-
-        
-        //Test input data
+    public void testComputeEngine() {
+        // Test input data
         List<Integer> inputValues = Arrays.asList(1, 10, 25);
 
-        
-        
         InMemoryInputConfig inputConfig = new InMemoryInputConfig(inputValues);
         InMemoryOutputConfig outputConfig = new InMemoryOutputConfig();
 
-        JobHandleCalcAPI cAPI = new ConceptualAPIImplementation(conceptualAPI); 
+        // Use the test-only datastore implementation for the Process API.
         InMemoryDataStore processAPI = new InMemoryDataStore();
-        UserCompEngAPI nAPI = new NetworkAPIImplementation(networkAPI); 
         List<Integer> readData = processAPI.read(inputConfig);
-        List<Integer> computedResults = process(readData);
-        
- 
-        
+
+        // Use the real Conceptual API implementation to compute results.
+        ConceptualAPIImplementation conceptualAPI = new ConceptualAPIImplementation();
+        List<Integer> computedResults = conceptualAPI.process(readData);
+
+        // Convert the integer results to strings and write them through the
+        // test Process API, just as the compute pipeline should do.
+        List<String> stringResults = computedResults.stream()
+            .map(String::valueOf)
+            .toList();
+        List<String> writtenOutput = processAPI.write(outputConfig, stringResults);
+
+        Assertions.assertEquals(List.of("0", "0", "0"), writtenOutput);
+        Assertions.assertEquals(writtenOutput, outputConfig.getDataOutput());
     }
 
-    public void assertEquals(String message, List<String> expectedOutput, List<String> actualOutput) {
-        Assertions.assertEquals(expectedOutput, actualOutput, message);
+    @Test
+    public void testConceptualApiWithComputationRequest() {
+        ConceptualAPIImplementation conceptualAPI = new ConceptualAPIImplementation();
+
+        Computation computation = new Computation() {
+            @Override
+            public int getExpression() {
+                return 12;
+            }
+
+            @Override
+            public Object getInput() {
+                return null;
+            }
+        };
+
+        Solution solution = conceptualAPI.computeResult(computation);
+
+        Assertions.assertEquals("SUCCESS", solution.getStatus());
+        Assertions.assertEquals(List.of(1), solution.getOutput());
     }
-
-    public List<Integer> process(List<Integer> readData) {
-        if (readData == null) {
-            return List.of(); // Return an empty list if input is null
-        }
-        return readData;
-    }
-
-
 }
