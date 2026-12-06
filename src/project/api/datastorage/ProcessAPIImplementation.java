@@ -90,31 +90,46 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
 
     @Override
     public List<Integer> readData(Location read) {
-        if (processAPI != this) {
-            return processAPI.readData(read);
-        }
-        if (read == null || read.getLocationPath() == null || read.getLocationPath().isBlank()) {
-            return Collections.emptyList();
+        if (read == null) {
+            throw new IllegalArgumentException("Location cannot be null.");
         }
 
-        List<Integer> integers = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(read.getLocationPath()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                line = line.trim();
-                if (line.isEmpty()) {
-                    continue;
-                }
-                for (String token : line.split(",")) {
-                    String trimmed = token.trim();
-                    if (!trimmed.isEmpty()) {
-                        integers.add(Integer.parseInt(trimmed));
+        List<Integer> integers;
+        if (processAPI != this) {
+            integers = processAPI.readData(read);
+        } else {
+            if (read.getLocationPath() == null || read.getLocationPath().isBlank()) {
+                return Collections.emptyList();
+            }
+
+            integers = new ArrayList<>();
+            try (BufferedReader reader = new BufferedReader(new FileReader(read.getLocationPath()))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    line = line.trim();
+                    if (line.isEmpty()) {
+                        continue;
+                    }
+                    for (String token : line.split(",")) {
+                        String trimmed = token.trim();
+                        if (!trimmed.isEmpty()) {
+                            integers.add(Integer.parseInt(trimmed));
+                        }
                     }
                 }
+            } catch (IOException e) {
+                throw new UncheckedIOException("Failed to read data from location: " + read.getLocationPath(), e);
             }
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to read data from location: " + read.getLocationPath(), e);
         }
+
+        if (integers != null) {
+            for (Integer value : integers) {
+                if (value == null || value < 1 || value > 10000) {
+                    throw new IllegalArgumentException("Input value out of valid range [1, 10000]: " + value);
+                }
+            }
+        }
+
         return integers;
     }
 
