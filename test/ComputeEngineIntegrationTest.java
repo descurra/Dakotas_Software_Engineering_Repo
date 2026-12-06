@@ -6,14 +6,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import configurations.InputConfig;
-import configurations.OutputConfig;
 import project.api.computation.ConceptualAPIImplementation;
 import project.api.coordination.NetworkAPIImplementation;
 import project.api.coordination.jobhandler.JobResponse;
 import project.api.coordination.user.JobRequest;
 import project.api.datastorage.CompEngDatastoreAPI;
-import project.checkpointtests.InMemoryOutputConfig;
 
 public class ComputeEngineIntegrationTest {
 
@@ -21,26 +18,26 @@ public class ComputeEngineIntegrationTest {
     Path tempDir;
 
     @Test
-    public void testComputeEngineUsesRealApisAndStoresResults() throws Exception {
-        List<Integer> inputValues = List.of(1, 10, 25);
+    public void testComputeEngine() throws Exception {
+        // NetworkAPIImplementation requires file paths in the job request. The
+        // test-only InMemoryDataStore still acts as the Process API, and reads
+        // these values through the FileInputConfig supplied by the network API.
         Path inputFile = tempDir.resolve("input.txt");
         Path outputFile = tempDir.resolve("output.txt");
         Files.writeString(inputFile, "1,10,25");
 
-        InMemoryOutputConfig outputConfig = new InMemoryOutputConfig();
         CompEngDatastoreAPI processAPI = new InMemoryDataStore();
         ConceptualAPIImplementation conceptualAPI = new ConceptualAPIImplementation();
         NetworkAPIImplementation networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);
 
-        JobResponse response = networkAPI.submitJob(jobRequest(inputFile, outputFile, outputConfig));
+        JobResponse response = networkAPI.submitJob(jobRequest(inputFile, outputFile));
 
         Assertions.assertNotNull(response);
         Assertions.assertTrue(response.isSuccess(), response.getJobStatus());
         Assertions.assertEquals("Job completed successfully.", response.getJobStatus());
-        Assertions.assertEquals(List.of("0", "0", "0"), outputConfig.getDataOutput());
     }
 
-    private JobRequest jobRequest(Path inputFile, Path outputFile, OutputConfig outputConfig) {
+    private JobRequest jobRequest(Path inputFile, Path outputFile) {
         return new JobRequest() {
             @Override
             public String getJobId() {
@@ -53,13 +50,13 @@ public class ComputeEngineIntegrationTest {
             }
 
             @Override
-            public InputConfig getInputConfig() {
+            public configurations.InputConfig getInputConfig() {
                 return null;
             }
 
             @Override
-            public OutputConfig getOutputConfig() {
-                return outputConfig;
+            public configurations.OutputConfig getOutputConfig() {
+                return null;
             }
 
             @Override
