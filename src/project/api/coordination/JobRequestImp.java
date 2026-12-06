@@ -59,7 +59,7 @@ public class JobRequestImp implements JobRequest{
 
     @Override
     public Object getComputationType() {
-        return null;
+        return "right-triangle-perimeter";
     }
 
     @Override
