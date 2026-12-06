@@ -27,9 +27,9 @@ public class TestJobHandlerCalcAPI{
         when(mockSolution.getResult()).thenReturn(30);
 
         when(mockConceptualAPI.computeResult(mockComp)).thenReturn(mockSolution);
-        Solution actualSolution = solutionCAI.computeResult(Mockito.mock(Computation.class));
+        Solution actualSolution = solutionCAI.computeResult(mockComp);
 
-        Assertions.assertEquals(30, mockSolution.getResult());
+        Assertions.assertEquals(30, actualSolution.getResult());
         Assertions.assertNotNull(actualSolution);
     }
 
