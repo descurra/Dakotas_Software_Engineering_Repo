@@ -12,7 +12,6 @@ import project.api.datastorage.ProcessAPIImplementation;
 import configurations.InputConfig;
 import configurations.OutputConfig; 
 
-import project.api.coordination.user.JobRequest;
 import project.api.coordination.JobRequestImp;
 
 import configurations.FileInputConfig;
@@ -60,7 +59,7 @@ public class ManualTestingFramework {
         // need to (and should not) actually create those files in your repo
 
         InputConfig inputConfig = new FileInputConfig(INPUT);
-        OutputConfig outputConfig = new FileOutputConfig(OUTPUT);
+        OutputConfig outputConfig = new FileOutputConfig(OUTPUT, String.valueOf(DEL));
         JobRequest job = new JobRequestImp(inputConfig, outputConfig, DEL);
 
         networkAPI.submitJob(job);
