@@ -17,7 +17,7 @@ public class InMemoryInputConfig implements InputConfig{
     }
 
     @Override
-    public List<Integer> getData() {
+    public List<Integer> getUserInputData() {
         return this.data;
     }
 

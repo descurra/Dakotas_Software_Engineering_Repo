@@ -1,57 +1,84 @@
-//INTEGRATION TEST FOR COMPUTE ENGINE 
-//Use implementations
-//Use test-only data store
-//Give test input data: [1, 10, 25]
-//Add validation to check if the output is correct
-
-import java.util.Arrays;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import project.api.usercomputeengineapi.NetworkAPIImplementation;
-import project.api.webservercalcapi.ConceptualAPIImplementation;
-import project.api.usercomputeengineapi.UserComputeAPI;
-import project.api.webservercalcapi.WebCalculateAPI;
-import project.checkpointtests.InMemoryInputConfig;
+import configurations.OutputConfig;
+import project.api.computation.ConceptualAPIImplementation;
+import project.api.coordination.NetworkAPIImplementation;
+import project.api.coordination.jobhandler.JobResponse;
+import project.api.coordination.user.JobRequest;
+import project.api.datastorage.CompEngDatastoreAPI;
 import project.checkpointtests.InMemoryOutputConfig;
 
+public class ComputeEngineIntegrationTest {
 
-public class ComputeEngineIntegrationTest{
+    @TempDir
+    Path tempDir;
 
     @Test
-    public void testComputeEngine(){
+    public void testComputeEngine() throws Exception {
+        Path inputFile = tempDir.resolve("input.txt");
+        Path outputFile = tempDir.resolve("output.txt");
+        Files.writeString(inputFile, "1,10,25");
 
-        
-        //Test input data
-        List<Integer> inputValues = Arrays.asList(1, 10, 25);
-
-        
-        
-        InMemoryInputConfig inputConfig = new InMemoryInputConfig(inputValues);
         InMemoryOutputConfig outputConfig = new InMemoryOutputConfig();
+        CompEngDatastoreAPI processAPI = new InMemoryDataStore();
+        ConceptualAPIImplementation conceptualAPI = new ConceptualAPIImplementation();
+        NetworkAPIImplementation networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);
 
-        //WebCalculateAPI cAPI = new ConceptualAPIImplementation(conceptualAPI); 
-        InMemoryDataStore processAPI = new InMemoryDataStore();
-       // UserComputeAPI nAPI = new NetworkAPIImplementation(networkAPI); 
-        List<Integer> readData = processAPI.read(inputConfig);
-        List<Integer> computedResults = process(readData);
-        
- 
-        
+        JobResponse response = networkAPI.submitJob(jobRequest(inputFile, outputFile, outputConfig));
+
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isSuccess(), response.getJobStatus());
+        Assertions.assertEquals("Job completed successfully.", response.getJobStatus());
+        Assertions.assertEquals(List.of("0", "0", "0"), outputConfig.getDataOutput());
     }
 
-    public void assertEquals(String message, List<String> expectedOutput, List<String> actualOutput) {
-        Assertions.assertEquals(expectedOutput, actualOutput, message);
+    private JobRequest jobRequest(Path inputFile, Path outputFile, OutputConfig outputConfig) {
+        return new JobRequest() {
+            @Override
+            public String getJobId() {
+                return "compute-engine-integration";
+            }
+
+            @Override
+            public String getJobDescription() {
+                return "Integration test job";
+            }
+
+            @Override
+            public configurations.InputConfig getInputConfig() {
+                return null;
+            }
+
+            @Override
+            public OutputConfig getOutputConfig() {
+                return outputConfig;
+            }
+
+            @Override
+            public char getDelimiter() {
+                return ',';
+            }
+
+            @Override
+            public String getInputFilePath() {
+                return inputFile.toString();
+            }
+
+            @Override
+            public String getOutputFilePath() {
+                return outputFile.toString();
+            }
+
+            @Override
+            public Object getComputationType() {
+                return "right-triangle-perimeter";
+            }
+        };
     }
-
-    public List<Integer> process(List<Integer> readData) {
-        if (readData == null) {
-            return List.of(); // Return an empty list if input is null
-        }
-        return readData;
-    }
-
-
 }

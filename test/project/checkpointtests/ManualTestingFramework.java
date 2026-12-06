@@ -1,32 +1,23 @@
 package project.checkpointtests;
 
-/* 
-import edu.softwareeng.sample.ComputationCoordinator;  
-import edu.softwareeng.sample.ComputeEngine;        conceptual api interface
-import edu.softwareeng.sample.ComputeEngineImpl;
-import edu.softwareeng.sample.ComputeRequest;        network api interface
-import edu.softwareeng.sample.CoordinatorImpl;
-import edu.softwareeng.sample.DataStore;           process api interface
-import edu.softwareeng.sample.DataStoreImpl;
-import edu.softwareeng.sample.FileInputConfig; InputConfig
-import edu.softwareeng.sample.FileOutputConfig; OutputConfig
-*/
+import project.api.computation.JobHandleCalcAPI;
+import project.api.computation.ConceptualAPIImplementation;
 
-import project.api.webservercalcapi.WebCalculateAPI;
-import project.api.webservercalcapi.ConceptualAPIImplementation;
+import project.api.coordination.UserCompEngAPI;
+import project.api.coordination.user.JobRequest;
+import project.api.coordination.NetworkAPIImplementation;
 
-import project.api.usercomputeengineapi.UserComputeAPI;
-import project.api.usercomputeengineapi.user.JobRequest;
-import project.api.usercomputeengineapi.NetworkAPIImplementation;
-
-import project.api.compdatastoreapi.ComputeDatabaseAPI;
-import project.api.compdatastoreapi.ProcessAPIImplementation;
-
+import project.api.datastorage.CompEngDatastoreAPI;
+import project.api.datastorage.ProcessAPIImplementation;
 import configurations.InputConfig;
 import configurations.OutputConfig; 
 
-import project.api.usercomputeengineapi.user.JobRequest;
-import project.api.usercomputeengineapi.JobRequestImp;
+import project.api.coordination.JobRequestImp;
+
+import configurations.FileInputConfig;
+import configurations.FileOutputConfig;
+
+
 
  
 
@@ -46,13 +37,13 @@ public class ManualTestingFramework {
         // of all 3 APIs
 
         //Conceptual API implementation 
-        WebCalculateAPI conceptualAPI = new ConceptualAPIImplementation();
+        JobHandleCalcAPI conceptualAPI = new ConceptualAPIImplementation();
        
         //Process API Implementation
-        ComputeDatabaseAPI processAPI = new ProcessAPIImplementation();
+        CompEngDatastoreAPI processAPI = new ProcessAPIImplementation();
 
         //Network API Implementation
-        UserComputeAPI networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);
+        UserCompEngAPI networkAPI = new NetworkAPIImplementation(processAPI, conceptualAPI);
 
 
 
@@ -67,8 +58,8 @@ public class ManualTestingFramework {
         // so you can refer to the files just using the INPUT/OUTPUT constants. You do not 
         // need to (and should not) actually create those files in your repo
 
-        InputConfig inputConfig = new InMemoryInputConfig(INPUT);
-        OutputConfig outputConfig = new InMemoryOutputConfig(OUTPUT);
+        InputConfig inputConfig = new FileInputConfig(INPUT);
+        OutputConfig outputConfig = new FileOutputConfig(OUTPUT, String.valueOf(DEL));
         JobRequest job = new JobRequestImp(inputConfig, outputConfig, DEL);
 
         networkAPI.submitJob(job);

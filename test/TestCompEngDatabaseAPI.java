@@ -1,4 +1,5 @@
 //SMOKE TEST FOR API 2
+//DATA STORAGE COMPONENT
 //Testing: location, data, writeResponse
 
 import java.util.Arrays;
@@ -7,11 +8,20 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import project.api.compdatastoreapi.calculate.Data;
-import project.api.compdatastoreapi.calculate.Location;
-import project.api.compdatastoreapi.datastorage.WriteResponse;
-import project.api.compdatastoreapi.ComputeDatabaseAPI;
-import project.api.compdatastoreapi.ProcessAPIImplementation;
+import project.api.datastorage.jobhandler.Data;
+import project.api.datastorage.jobhandler.Location;
+import project.api.datastorage.datastore.WriteResponse;
+import project.api.datastorage.CompEngDatastoreAPI;
+import project.api.datastorage.ProcessAPIImplementation;
+
+
+/*
+
+compdatastoreapi -> computation
+datastorage -> jobhandler
+ComputeDatabaseAPI -> CompEngDatabaseAPI
+
+*/
 
 import static org.mockito.Mockito.when;
 
@@ -19,7 +29,7 @@ public class TestCompEngDatabaseAPI{
 
     @Test
     void testLocation() throws Exception{
-        ComputeDatabaseAPI mockProcessAPI = Mockito.mock(ComputeDatabaseAPI.class); //Mocking Process API
+        CompEngDatastoreAPI mockProcessAPI = Mockito.mock(CompEngDatastoreAPI.class); //Mocking Process API
         ProcessAPIImplementation locationPAI = new ProcessAPIImplementation(mockProcessAPI); //Implementing mock API, assigning to variable LocationPAI
 
         Location mockLocation = Mockito.mock(Location.class);
@@ -35,7 +45,7 @@ public class TestCompEngDatabaseAPI{
     @Test
     void testData() throws Exception{
 
-        ComputeDatabaseAPI mockProcessAPI = Mockito.mock(ComputeDatabaseAPI.class);
+        CompEngDatastoreAPI mockProcessAPI = Mockito.mock(CompEngDatastoreAPI.class);
         ProcessAPIImplementation dataPAI = new ProcessAPIImplementation(mockProcessAPI);
 
         Data mockData = Mockito.mock(Data.class);
@@ -50,7 +60,7 @@ public class TestCompEngDatabaseAPI{
 
     @Test
     void testWriteResponse() throws Exception{
-        ComputeDatabaseAPI mockProcessAPI = Mockito.mock(ComputeDatabaseAPI.class);
+        CompEngDatastoreAPI mockProcessAPI = Mockito.mock(CompEngDatastoreAPI.class);
         ProcessAPIImplementation writeResponsePAI = new ProcessAPIImplementation(mockProcessAPI);
 
         Data mockData = Mockito.mock(Data.class);
