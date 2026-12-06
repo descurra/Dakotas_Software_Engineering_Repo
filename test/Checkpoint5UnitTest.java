@@ -1,14 +1,15 @@
 /*public class Checkpoint5UnitTest {
-    //Check that validation logic for process api implementation works correctly 
-    
+     //Check that validation logic for process api implementation works correctly 
+     
 }*/
-
+ 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -103,7 +104,69 @@ public class Checkpoint5UnitTest {
     }
 
     /**
-     * Verifies readData(Location) validates null Location, blank paths,
-     * missing files, and malformed integer contents.
+     * Verifies readData(Location) handles invalid locations and file contents:
+     * null or blank paths produce no data, missing files fail with an
+     * UncheckedIOException, and non-integer values fail validation.
      */
+    @Test
+    public void testReadDataValidation() throws Exception {
+        ProcessAPIImplementation processAPI = new ProcessAPIImplementation();
+
+        assertEquals(Collections.emptyList(), processAPI.readData(null));
+
+        Location nullPathLocation = new Location() {
+            @Override
+            public String getLocationId() {
+                return "null-path";
+            }
+
+            @Override
+            public String getLocationPath() {
+                return null;
+            }
+        };
+        assertEquals(Collections.emptyList(), processAPI.readData(nullPathLocation));
+
+        Location blankPathLocation = new Location() {
+            @Override
+            public String getLocationId() {
+                return "blank-path";
+            }
+
+            @Override
+            public String getLocationPath() {
+                return "   ";
+            }
+        };
+        assertEquals(Collections.emptyList(), processAPI.readData(blankPathLocation));
+
+        Path missingFile = Files.createTempDirectory("process-api-validation")
+            .resolve("missing-input.txt");
+        assertThrows(UncheckedIOException.class,
+            () -> processAPI.readData(locationAt(missingFile.toString())));
+
+        Path malformedFile = Files.createTempFile("malformed_input", ".txt");
+        try {
+            Files.writeString(malformedFile, "12,not-an-integer,120");
+            assertThrows(NumberFormatException.class,
+                () -> processAPI.readData(locationAt(malformedFile.toString())));
+        } finally {
+            Files.deleteIfExists(malformedFile);
+            Files.deleteIfExists(missingFile.getParent());
+        }
+    }
+
+    private Location locationAt(String path) {
+        return new Location() {
+            @Override
+            public String getLocationId() {
+                return path;
+            }
+
+            @Override
+            public String getLocationPath() {
+                return path;
+            }
+        };
+    }
 }
