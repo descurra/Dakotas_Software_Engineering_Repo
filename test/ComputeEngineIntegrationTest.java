@@ -41,9 +41,9 @@ public class ComputeEngineIntegrationTest{
         InMemoryInputConfig inputConfig = new InMemoryInputConfig(inputValues);
         InMemoryOutputConfig outputConfig = new InMemoryOutputConfig();
 
-        //WebCalculateAPI cAPI = new ConceptualAPIImplementation(conceptualAPI); 
+        WebCalculateAPI cAPI = new ConceptualAPIImplementation(conceptualAPI); 
         InMemoryDataStore processAPI = new InMemoryDataStore();
-       // UserComputeAPI nAPI = new NetworkAPIImplementation(networkAPI); 
+        UserComputeAPI nAPI = new NetworkAPIImplementation(networkAPI); 
         List<Integer> readData = processAPI.read(inputConfig);
         List<Integer> computedResults = process(readData);
         
