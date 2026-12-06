@@ -30,7 +30,7 @@ public class FileInputConfig implements InputConfig {
 
             }
         } catch (FileNotFoundException e) {
-            throw new RuntimeException("Could not find input file: " + fileName, e);
+            throw new IllegalArgumentException("Could not find input file: " + fileName, e);
 
         } catch (IllegalArgumentException e){
             throw new IllegalArgumentException("Input must be a whole integer");
