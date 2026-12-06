@@ -1,5 +1,3 @@
-package project.api.coordination;
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,9 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import configurations.FileInputConfig;
-import configurations.FileOutputConfig;
 import configurations.InputConfig;
-import configurations.OutputConfig;
 import project.api.computation.JobHandleCalcAPI;
 import project.api.computation.calculate.Solution;
 import project.api.computation.jobhandler.Computation;
@@ -25,7 +21,6 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
     private final JobHandleCalcAPI conceptualAPI;
     private final Map<UUID, JobRequest> validatedJobs = new HashMap<>();
 
-    // Receive request to start computation and return result status
     public NetworkAPIImplementation(UserCompEngAPI networkAPI) {
         if (networkAPI == null) {
             throw new IllegalArgumentException("Delegate UserCompEngAPI cannot be null.");
@@ -47,7 +42,6 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
         this.conceptualAPI = conceptualAPI;
     }
 
-    // Step 1: Validate JobRequest and store intermediate validated state keyed by UUID
     public UUID doSubmitJob(JobRequest job) {
         if (job == null) {
             throw new IllegalArgumentException("Job request cannot be null.");
@@ -75,7 +69,6 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
         return key;
     }
 
-    // Step 2: Entry point delegating to error-handled pipeline
     @Override
     public JobResponse submitJob(JobRequest job) {
         if (networkAPI != null) {
@@ -85,40 +78,33 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
         return submitJobErrorHandle(job);
     }
 
-    // Exception handling with try-catch blocks for submitJob method
     private JobResponse submitJobErrorHandle(JobRequest job) {
         try {
-            // 1. Validate request and dependencies
             UUID stepOneKey = doSubmitJob(job);
             if (processAPI == null || conceptualAPI == null) {
                 throw new IllegalStateException("ProcessAPI and ConceptualAPI must be initialized.");
             }
 
-            // Consume validated JobRequest using remove() to prevent unbounded map growth
             JobRequest validatedJob = validatedJobs.remove(stepOneKey);
             if (validatedJob == null) {
                 throw new IllegalStateException("Invalid or already-consumed job validation key: " + stepOneKey);
             }
 
-            // 2. Read inputs via ProcessAPI
             InputConfig inputConfig = new FileInputConfig(validatedJob.getInputFilePath());
             List<Integer> inputs = processAPI.read(inputConfig);
             if (inputs == null) {
                 throw new IllegalStateException("ProcessAPI returned a null input list.");
             }
 
-            // 3. Compute results via ConceptualAPI for each integer input
             List<String> computedResults = new ArrayList<>(inputs.size());
             for (Integer input : inputs) {
                 if (input == null) {
                     throw new IllegalArgumentException("Input file cannot contain null integers.");
                 }
 
-                Computation computation = buildComputation(input);
-                Solution solution = conceptualAPI.computeResult(computation);
-
+                Solution solution = conceptualAPI.computeResult(buildComputation(input));
                 if (solution == null || "FAILURE".equalsIgnoreCase(solution.getStatus())) {
-                    String errorMsg = (solution != null) ? solution.getMessage() : "ConceptualAPI returned null solution.";
+                    String errorMsg = solution != null ? solution.getMessage() : "ConceptualAPI returned null solution.";
                     throw new IllegalStateException(errorMsg);
                 }
 
@@ -128,11 +114,15 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
                 }
             }
 
-            // 4. Write delimited output via ProcessAPI
-            
+            if (validatedJob.getOutputConfig() == null) {
+                throw new IllegalArgumentException("OutputConfig cannot be null.");
+            }
+            List<String> writtenResults = processAPI.write(validatedJob.getOutputConfig(), computedResults);
+            if (writtenResults == null || writtenResults.size() != computedResults.size()) {
+                throw new IllegalStateException("ProcessAPI failed to write the computed results.");
+            }
 
             return buildJobResponse(true, "Job completed successfully.");
-
         } catch (IllegalArgumentException | IllegalStateException e) {
             return buildJobResponse(false, "Validation error: " + e.getMessage());
         } catch (Exception e) {
@@ -168,21 +158,17 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
 
             @Override
             public String getJobId() {
-                // TODO Auto-generated method stub
-                throw new UnsupportedOperationException("Unimplemented method 'getJobId'");
+                return "";
             }
-
 
             @Override
             public String getJobResult() {
-                // TODO Auto-generated method stub
-                throw new UnsupportedOperationException("Unimplemented method 'getJobResult'");
+                return "";
             }
 
             @Override
             public String getMessage() {
-                // TODO Auto-generated method stub
-                throw new UnsupportedOperationException("Unimplemented method 'getMessage'");
+                return message;
             }
         };
     }
