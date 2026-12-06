@@ -61,7 +61,7 @@ public class ManualTestingFramework {
 
         InputConfig inputConfig = new FileInputConfig(INPUT);
         OutputConfig outputConfig = new FileOutputConfig(OUTPUT);
-        JobRequest job = new JobRequestImp(inputConfig, outputConfig, DEL, "fileName");
+        JobRequest job = new JobRequestImp(inputConfig, outputConfig, DEL);
 
         networkAPI.submitJob(job);
     }
