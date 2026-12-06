@@ -80,13 +80,12 @@ public class Checkpoint5IntegrationTest {
 
             @Override
             public InputConfig getInputConfig() {
-                return getInputConfig();
-
+                return null;
             }
 
             @Override
             public OutputConfig getOutputConfig() {
-                return getOutputConfig();
+                return null;
             }
 
             @Override
