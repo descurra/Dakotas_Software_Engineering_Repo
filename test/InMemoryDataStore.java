@@ -69,6 +69,6 @@ public class InMemoryDataStore implements CompEngDatastoreAPI {
             public String getStatus() {
                 return "SUCCESS";
             }
-        };
+        }; //
     }
 }
