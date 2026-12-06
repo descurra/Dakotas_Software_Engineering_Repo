@@ -86,7 +86,7 @@ public class Checkpoint5IntegrationTest {
 
             @Override
             public OutputConfig getOutputConfig() {
-                return getOutputConfig ();
+                return getOutputConfig();
             }
 
             @Override

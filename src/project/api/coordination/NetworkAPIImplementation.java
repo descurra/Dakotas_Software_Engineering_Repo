@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import configurations.FileInputConfig;
+import configurations.FileOutputConfig;
 import configurations.InputConfig;
+import configurations.OutputConfig;
 import project.api.computation.JobHandleCalcAPI;
 import project.api.computation.calculate.Solution;
 import project.api.computation.jobhandler.Computation;
@@ -92,7 +94,10 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
                 throw new IllegalStateException("Invalid or already-consumed job validation key: " + stepOneKey);
             }
 
-            InputConfig inputConfig = new FileInputConfig(validatedJob.getInputFilePath());
+            InputConfig inputConfig = validatedJob.getInputConfig() != null
+                    ? validatedJob.getInputConfig()
+                    : new FileInputConfig(validatedJob.getInputFilePath());
+
             List<Integer> inputs = processAPI.read(inputConfig);
             if (inputs == null) {
                 throw new IllegalStateException("ProcessAPI returned a null input list.");
@@ -116,15 +121,19 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
                 }
             }
 
-            if (validatedJob.getOutputConfig() == null) {
-                throw new IllegalArgumentException("OutputConfig cannot be null.");
-            }
-            List<String> writtenResults = processAPI.write(validatedJob.getOutputConfig(), computedResults);
+            // Replace FileOutputConfig with your concrete OutputConfig class name
+            OutputConfig outputConfig = validatedJob.getOutputConfig() != null
+                    ? validatedJob.getOutputConfig()
+                    : new FileOutputConfig(validatedJob.getOutputFilePath());
+
+            List<String> writtenResults = processAPI.write(outputConfig, computedResults);
             if (writtenResults == null || writtenResults.size() != computedResults.size()) {
                 throw new IllegalStateException("ProcessAPI failed to write the computed results.");
             }
 
             return buildJobResponse(true, "Job completed successfully.");
+        } catch (NumberFormatException e) {
+            return buildJobResponse(false, "Job execution failed: " + e.getMessage());
         } catch (IllegalArgumentException | IllegalStateException e) {
             return buildJobResponse(false, "Validation error: " + e.getMessage());
         } catch (Exception e) {
