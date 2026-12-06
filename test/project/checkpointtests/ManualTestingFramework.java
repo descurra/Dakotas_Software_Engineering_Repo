@@ -1,17 +1,5 @@
 package project.checkpointtests;
 
-/* 
-import edu.softwareeng.sample.ComputationCoordinator;  
-import edu.softwareeng.sample.ComputeEngine;        conceptual api interface
-import edu.softwareeng.sample.ComputeEngineImpl;
-import edu.softwareeng.sample.ComputeRequest;        network api interface
-import edu.softwareeng.sample.CoordinatorImpl;
-import edu.softwareeng.sample.DataStore;           process api interface
-import edu.softwareeng.sample.DataStoreImpl;
-import edu.softwareeng.sample.FileInputConfig; InputConfig
-import edu.softwareeng.sample.FileOutputConfig; OutputConfig
-*/
-
 import project.api.computation.JobHandleCalcAPI;
 import project.api.computation.ConceptualAPIImplementation;
 
@@ -27,17 +15,10 @@ import configurations.OutputConfig;
 import project.api.coordination.user.JobRequest;
 import project.api.coordination.JobRequestImp;
 
-
-/*
-import project.api.coordination.user.JobRequest;
-import project.api.coordination.JobRequestImp;
-
-import project.api.usercomputeengineapi.UserComputeAPI;
-import project.api.usercomputeengineapi.user.JobRequest;
-import project.api.usercomputeengineapi.NetworkAPIImplementation;
+import configurations.FileInputConfig;
+import configurations.FileOutputConfig;
 
 
-*/
 
  
 
@@ -78,9 +59,9 @@ public class ManualTestingFramework {
         // so you can refer to the files just using the INPUT/OUTPUT constants. You do not 
         // need to (and should not) actually create those files in your repo
 
-        InputConfig inputConfig = new InMemoryInputConfig(INPUT);
-        OutputConfig outputConfig = new InMemoryOutputConfig(OUTPUT);
-        JobRequest job = new JobRequestImp(inputConfig, outputConfig, DEL);
+        InputConfig inputConfig = new FileInputConfig(INPUT);
+        OutputConfig outputConfig = new FileOutputConfig(OUTPUT);
+        JobRequest job = new JobRequestImp(inputConfig, outputConfig, DEL, "fileName");
 
         networkAPI.submitJob(job);
     }

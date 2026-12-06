@@ -39,11 +39,11 @@ public class TestJobHandlerCalcAPI{
         ConceptualAPIImplementation compCAI = new ConceptualAPIImplementation(mockConceptualAPI);
 
         Computation mockComp = mock(Computation.class);
-        when(mockComp.getExpression()).thenReturn("mock_expression");
+        when(mockComp.getExpression()).thenReturn(30);
 
         compCAI.computeResult(mockComp);
 
-        Assertions.assertEquals("mock_expression", mockComp.getExpression());
+        Assertions.assertEquals(30, mockComp.getExpression());
     }
 
 

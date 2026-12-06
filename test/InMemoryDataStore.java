@@ -16,10 +16,10 @@ public class InMemoryDataStore implements CompEngDatastoreAPI {
 
     @Override
     public List<Integer> read(InputConfig inputConfig) {
-        if (inputConfig == null || inputConfig.getData() == null) {
+        if (inputConfig == null || inputConfig.getUserInputData() == null) {
             return Collections.emptyList();
         }
-        return inputConfig.getData();
+        return inputConfig.getUserInputData();
     }
 
     @Override

@@ -94,12 +94,12 @@ public class Checkpoint5IntegrationTest {
             }
 
             @Override
-            public Object getInputFilePath() {
+            public String getInputFilePath() {
                 return inputFile.toString();
             }
 
             @Override
-            public Object getOutputFilePath() {
+            public String getOutputFilePath() {
                 return outputFile.toString();
             }
 

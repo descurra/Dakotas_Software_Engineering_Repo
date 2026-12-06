@@ -33,4 +33,8 @@ public class FileOutputConfig implements OutputConfig {
     public List<String> getDataOutput() {
         return dataOutput;
     }
+
+    public String getFileName() {
+        return filePath;
+    }
 }

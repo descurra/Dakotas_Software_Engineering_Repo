@@ -1,25 +1,12 @@
-//public class Checkpoint5UnitTest {
-    //Check that validation logic for process api implementation works correctly 
-    
+//Unit tests for checking if validatgion works correctly for the implementations
 
-    
-    
-//}
-/*public class Checkpoint5UnitTest {
-     //Check that validation logic for process api implementation works correctly 
-     
-}*/
- 
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.File;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -31,9 +18,9 @@ import configurations.FileOutputConfig;
 import configurations.InputConfig;
 import configurations.OutputConfig;
 import project.api.datastorage.ProcessAPIImplementation;
-import project.api.datastorage.datastore.WriteResponse;
-import project.api.datastorage.jobhandler.Data;
 import project.api.datastorage.jobhandler.Location;
+
+
 
 public class Checkpoint5UnitTest {
 
@@ -93,13 +80,11 @@ public class Checkpoint5UnitTest {
             assertThrows(IllegalArgumentException.class, () -> processAPI.write(validOutputConfig, null));
 
             // Null element inside data list
-            assertThrows(IllegalArgumentException.class,
-                () -> processAPI.write(validOutputConfig, Arrays.asList("1", null, "3")));
+            assertThrows(IllegalArgumentException.class, () -> processAPI.write(validOutputConfig, Arrays.asList("1", null, "3")));
 
             // Null delimiter inside FileOutputConfig
             OutputConfig nullDelimiterConfig = new FileOutputConfig(outputFile.toString(), null);
-            assertThrows(IllegalArgumentException.class,
-                () -> processAPI.write(nullDelimiterConfig, List.of("1", "3")));
+            assertThrows(IllegalArgumentException.class, () -> processAPI.write(nullDelimiterConfig, List.of("1", "3")));
 
             // Valid write passes validation and writes file
             List<String> result = processAPI.write(validOutputConfig, List.of("1", "3", "8"));

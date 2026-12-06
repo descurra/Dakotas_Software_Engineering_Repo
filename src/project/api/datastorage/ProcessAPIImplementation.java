@@ -32,7 +32,7 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
     private final String defaultOutputPath;
 
     public ProcessAPIImplementation(CompEngDatastoreAPI processAPI) {
-        this.processAPI = processAPI ;//!= null ? processAPI : this;
+        this.processAPI = processAPI ;
         this.defaultOutputPath = "output.txt";
     }
 
@@ -41,19 +41,24 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
         this.defaultOutputPath = "output.txt";
     }
 
+
+    //Instance of Input Configuration
     @Override
     public List<Integer> read(InputConfig inputConfig) {
         if (processAPI != this) {
             return processAPI.read(inputConfig);
             }
 
-        if (inputConfig == null || inputConfig.getData() == null) {
+        //Empty input scnario 
+        if (inputConfig == null || inputConfig.getUserInputData() == null) {
             return Collections.emptyList();
             }
             
-        return inputConfig.getData();
+        return inputConfig.getUserInputData();
     }
 
+
+    //Instance of Output Configuration 
     @Override
     public List<String> write(OutputConfig outputConfig, List<String> data) {
         if (processAPI != this) {
@@ -74,11 +79,7 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
         }
 
         if (outputConfig instanceof FileOutputConfig fileOutputConfig) {
-            boolean success = writeLinesToFile(
-                fileOutputConfig.getFilePath(),
-                data,
-                fileOutputConfig.getDelimiter()
-            );
+            boolean success = writeLinesToFile(fileOutputConfig.getFilePath(), data, fileOutputConfig.getDelimiter() );
             if (!success) {
                 return Collections.emptyList();
             }
@@ -157,6 +158,7 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             for (int i = 0; i < lines.size(); i++) {
                 writer.write(lines.get(i));
+                
                 if (i < lines.size() - 1) {
                     writer.write(delimiter);
                 }
