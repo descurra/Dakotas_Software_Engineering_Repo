@@ -76,7 +76,9 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
     @Override
     public JobResponse submitJob(JobRequest job) {
         if (networkAPI != null) {
-            doSubmitJob(job);
+            if (job == null) {
+                throw new IllegalArgumentException("Job request cannot be null.");
+            }
             return networkAPI.submitJob(job);
         }
         return submitJobErrorHandle(job);
