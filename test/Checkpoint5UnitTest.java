@@ -177,4 +177,3 @@ public class Checkpoint5UnitTest {
         };
     }
 }
-
