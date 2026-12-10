@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
 import configurations.FileInputConfig;
 import configurations.FileOutputConfig;
 import configurations.InputConfig;
@@ -20,10 +24,15 @@ import project.api.datastorage.CompEngDatastoreAPI;
 
 public class NetworkAPIImplementation implements UserCompEngAPI {
 
+    public static final int upperBound = 4; //for multi threading
+
     private final UserCompEngAPI networkAPI;
     private final CompEngDatastoreAPI processAPI;
     private final JobHandleCalcAPI conceptualAPI;
+
     private final Map<UUID, JobRequest> validatedJobs = new HashMap<>();
+
+    private final ExecutorService executorService;
 
     public NetworkAPIImplementation(UserCompEngAPI networkAPI) {
         if (networkAPI == null) {
@@ -32,6 +41,9 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
         this.networkAPI = networkAPI;
         this.processAPI = null;
         this.conceptualAPI = null;
+
+        //
+        this.executorService = Executors.newFixedThreadPool(upperBound);
     }
 
     public NetworkAPIImplementation(CompEngDatastoreAPI processAPI, JobHandleCalcAPI conceptualAPI) {
@@ -44,6 +56,8 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
         this.networkAPI = null;
         this.processAPI = processAPI;
         this.conceptualAPI = conceptualAPI;
+
+        this.executorService = Executors.newFixedThreadPool(upperBound);
     }
 
     public UUID doSubmitJob(JobRequest job) {
@@ -105,6 +119,15 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
                 throw new IllegalStateException("ProcessAPI returned a null input list.");
             }
 
+            List<Future<String>> callsInOrder = new ArrayList<>(inputs.size());
+            for(Integer input : inputs){
+                if (input == null){
+                    throw new IllegalArgumentException("Can't have null integers.");
+
+                }
+                callsInOrder.add(executorService.submit(() -> computeSingleInput(input)));
+            }
+
             List<String> computedResults = new ArrayList<>(inputs.size());
             for (Integer input : inputs) {
                 if (input == null) {
@@ -123,15 +146,19 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
                 }
             }
 
-            // Replace FileOutputConfig with your concrete OutputConfig class name
             OutputConfig outputConfig = validatedJob.getOutputConfig() != null
                     ? validatedJob.getOutputConfig()
                     : new FileOutputConfig(validatedJob.getOutputFilePath());
 
             List<String> writtenResults = processAPI.write(outputConfig, computedResults);
+            
             if (writtenResults == null || writtenResults.size() != computedResults.size()) {
                 throw new IllegalStateException("ProcessAPI failed to write the computed results.");
             }
+
+
+
+            
 
             return buildJobResponse(true, "Job completed successfully.");
         } catch (NumberFormatException e) {
@@ -184,5 +211,19 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
                 return message;
             }
         };
+    }
+
+    private String computeSingleInput(int input) {
+        Solution solution = conceptualAPI.computeResult(buildComputation(input));
+        if (solution == null || "FAILURE".equalsIgnoreCase(solution.getStatus())) {
+            String errorMsg = solution != null ? solution.getMessage() : "ConceptualAPI returned null solution.";
+            throw new IllegalStateException(errorMsg);
+        }
+
+        List<Integer> output = solution.getOutput();
+        if (output != null && !output.isEmpty()) {
+            return String.valueOf(output.get(0));
+        }
+        return null;
     }
 }
