@@ -54,7 +54,7 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
                 return processAPI.read(inputConfig);
             }
             if (inputConfig == null) {
-                throw new IllegalArgumentException("InputConfig cannot be null.");
+                return null;
             }
             if (inputConfig instanceof FileInputConfig fileConfig) {
 
@@ -65,22 +65,21 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
 
                 File file = new File(fileConfig.getFileName());
                 if (!file.exists() || !file.isFile()) {
-                    throw new IllegalArgumentException("Input file does not exist: " + fileConfig.getFileName());
+                    return null;
                 }
             }
 
             List<Integer> data = inputConfig.getUserInputData();
             if (data == null) {
-                throw new IllegalArgumentException("Input data list cannot be null.");
+                return null;
             }
             for (Integer value : data) {
                 if (value == null) {
-                    throw new IllegalArgumentException("Input data cannot contain null elements.");
+                    return null;
                 }
             }
             return data;
         } catch (Exception e) {
-            // CHANGED: Catch any unexpected checked/runtime exception at the boundary
             return null;
         }
     }
@@ -94,19 +93,19 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
                 return processAPI.write(outputConfig, data);
             }
             if (outputConfig == null) {
-                throw new IllegalArgumentException("OutputConfig cannot be null.");
+                return null;
             }
             if (data == null) {
-                throw new IllegalArgumentException("Output data list cannot be null.");
+                return null;
             }
             for (String item : data) {
                 if (item == null) {
-                    throw new IllegalArgumentException("Output data list cannot contain null elements.");
+                    return null;
                 }
             }
             if (outputConfig instanceof FileOutputConfig fileOutputConfig) {
                 if (fileOutputConfig.getDelimiter() == null) {
-                    throw new IllegalArgumentException("Output delimiter cannot be null.");
+                    return null;
                 }
             }
 
@@ -116,7 +115,7 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
                     existingOutput.clear();
                     existingOutput.addAll(data);
                 } catch (UnsupportedOperationException ignored) {
-                    // Fallback if a test OutputConfig returns an unmodifiable list
+
                 }
             }
 
@@ -129,8 +128,7 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
 
             return existingOutput != null ? existingOutput : new ArrayList<>(data);
         } catch (Exception e) {
-            // CHANGED: Catch any unexpected checked/runtime exception at the boundary
-            return null;
+            return Collections.emptyList();
         }
     }
 
@@ -165,22 +163,21 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
                         }
                     }
                 } catch (IOException e) {
-                    throw new UncheckedIOException("Failed to read data from location: " + read.getLocationPath(), e);
+                    return null;
                 }
             }
 
             if (integers != null) {
                 for (Integer value : integers) {
                     if (value == null || value < 1 || value > 10000) {
-                        throw new IllegalArgumentException("Input value out of valid range [1, 10000]: " + value);
+                        return null;
                     }
                 }
             }
 
             return integers;
         } catch (Exception e) {
-            // CHANGED: Catch any unexpected checked/runtime exception at the boundary
-            return null;
+            return Collections.emptyList();
         }
     }
 
@@ -211,8 +208,7 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
                 ? buildWriteResponse(content, "Successfully wrote data to " + targetPath, "SUCCESS")
                 : buildWriteResponse(Collections.emptyList(), "Failed to write data to " + targetPath, "FAILURE");
         } catch (Exception e) {
-            // CHANGED: Catch any unexpected checked/runtime exception at the boundary
-            return null;
+            return buildWriteResponse(Collections.emptyList(), "Write failed: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()), "FAILURE");
         }
     }
 
