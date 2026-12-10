@@ -1,4 +1,4 @@
-package threadharness;
+package project.threadharness;
 
 
 import java.io.File;
