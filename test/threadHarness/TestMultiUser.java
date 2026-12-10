@@ -25,7 +25,7 @@ public class TestMultiUser {
 	private UserCompEngAPI coordinator;
 	
 	@BeforeEach
-	public void initializeComputeEngine(UserCompEngAPI coordinator) {
+	public void initializeComputeEngine() {
 		//TODO 2: create an instance of the implementation of your @NetworkAPI; this is the component
 		// that the user will make requests to
 		// Store it in the 'coordinator' instance variable
