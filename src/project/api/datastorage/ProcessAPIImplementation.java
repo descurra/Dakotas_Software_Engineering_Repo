@@ -49,167 +49,152 @@ public class ProcessAPIImplementation implements CompEngDatastoreAPI{
     //Instance of Input Configuration
     @Override
     public List<Integer> read(InputConfig inputConfig) {
-        try{
-            if (processAPI != this) {
-                return processAPI.read(inputConfig);
-            }
-            if (inputConfig == null) {
-                return null;
-            }
-            if (inputConfig instanceof FileInputConfig fileConfig) {
-
-                if (fileConfig.getFileName() == null || fileConfig.getFileName().isBlank()) {
-                        return null;
-                    }
-
-
-                File file = new File(fileConfig.getFileName());
-                if (!file.exists() || !file.isFile()) {
-                    return null;
-                }
-            }
-
-            List<Integer> data = inputConfig.getUserInputData();
-            if (data == null) {
-                return null;
-            }
-            for (Integer value : data) {
-                if (value == null) {
-                    return null;
-                }
-            }
-            return data;
-        } catch (Exception e) {
-            return null;
+        if (processAPI != this) {
+            return processAPI.read(inputConfig);
         }
+        if (inputConfig == null) {
+            throw new IllegalArgumentException("InputConfig cannot be null.");
+        }
+        if (inputConfig instanceof FileInputConfig fileConfig) {
+
+            if (fileConfig.getFileName() == null || fileConfig.getFileName().isBlank()) {
+                    return null;
+                }
+
+
+            File file = new File(fileConfig.getFileName());
+            if (!file.exists() || !file.isFile()) {
+                throw new IllegalArgumentException("Input file does not exist: " + fileConfig.getFileName());
+            }
+        }
+
+        List<Integer> data = inputConfig.getUserInputData();
+        if (data == null) {
+            throw new IllegalArgumentException("Input data list cannot be null.");
+        }
+        for (Integer value : data) {
+            if (value == null) {
+                throw new IllegalArgumentException("Input data cannot contain null elements.");
+            }
+        }
+        return data;
+        
     }
 
 
     //Instance of Output Configuration 
    @Override
     public List<String> write(OutputConfig outputConfig, List<String> data) {
-        try{
-            if (processAPI != this) {
-                return processAPI.write(outputConfig, data);
-            }
-            if (outputConfig == null) {
-                return null;
-            }
-            if (data == null) {
-                return null;
-            }
-            for (String item : data) {
-                if (item == null) {
-                    return null;
-                }
-            }
-            if (outputConfig instanceof FileOutputConfig fileOutputConfig) {
-                if (fileOutputConfig.getDelimiter() == null) {
-                    return null;
-                }
-            }
-
-            List<String> existingOutput = outputConfig.getDataOutput();
-            if (existingOutput != null) {
-                try {
-                    existingOutput.clear();
-                    existingOutput.addAll(data);
-                } catch (UnsupportedOperationException ignored) {
-
-                }
-            }
-
-            if (outputConfig instanceof FileOutputConfig fileOutputConfig) {
-                boolean success = writeLinesToFile(fileOutputConfig.getFilePath(), data, fileOutputConfig.getDelimiter());
-                if (!success) {
-                    return Collections.emptyList();
-                }
-            }
-
-            return existingOutput != null ? existingOutput : new ArrayList<>(data);
-        } catch (Exception e) {
-            return Collections.emptyList();
+        if (processAPI != this) {
+            return processAPI.write(outputConfig, data);
         }
+        if (outputConfig == null) {
+            throw new IllegalArgumentException("OutputConfig cannot be null.");
+        }
+        if (data == null) {
+            throw new IllegalArgumentException("Output data list cannot be null.");
+        }
+        for (String item : data) {
+            if (item == null) {
+                throw new IllegalArgumentException("Output data list cannot contain null elements.");
+            }
+        }
+        if (outputConfig instanceof FileOutputConfig fileOutputConfig) {
+            if (fileOutputConfig.getDelimiter() == null) {
+                throw new IllegalArgumentException("Output delimiter cannot be null.");
+            }
+        }
+
+        List<String> existingOutput = outputConfig.getDataOutput();
+        if (existingOutput != null) {
+            try {
+                existingOutput.clear();
+                existingOutput.addAll(data);
+            } catch (UnsupportedOperationException ignored) {
+                // Fallback if a test OutputConfig returns an unmodifiable list
+            }
+        }
+
+        if (outputConfig instanceof FileOutputConfig fileOutputConfig) {
+            boolean success = writeLinesToFile(fileOutputConfig.getFilePath(), data, fileOutputConfig.getDelimiter());
+            if (!success) {
+                return Collections.emptyList();
+            }
+        }
+
+        return existingOutput != null ? existingOutput : new ArrayList<>(data);
     }
 
     @Override
     public List<Integer> readData(Location read) {
-        try{
-            if (read == null) {
+        if (read == null) {
+            return Collections.emptyList();
+        }
+
+        List<Integer> integers;
+        if (processAPI != this) {
+            integers = processAPI.readData(read);
+        } else {
+            if (read.getLocationPath() == null || read.getLocationPath().isBlank()) {
                 return Collections.emptyList();
             }
 
-            List<Integer> integers;
-            if (processAPI != this) {
-                integers = processAPI.readData(read);
-            } else {
-                if (read.getLocationPath() == null || read.getLocationPath().isBlank()) {
-                    return Collections.emptyList();
-                }
-
-                integers = new ArrayList<>();
-                try (BufferedReader reader = new BufferedReader(new FileReader(read.getLocationPath()))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        line = line.trim();
-                        if (line.isEmpty()) {
-                            continue;
-                        }
-                        for (String token : line.split(",")) {
-                            String trimmed = token.trim();
-                            if (!trimmed.isEmpty()) {
-                                integers.add(Integer.parseInt(trimmed));
-                            }
+            integers = new ArrayList<>();
+            try (BufferedReader reader = new BufferedReader(new FileReader(read.getLocationPath()))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    line = line.trim();
+                    if (line.isEmpty()) {
+                        continue;
+                    }
+                    for (String token : line.split(",")) {
+                        String trimmed = token.trim();
+                        if (!trimmed.isEmpty()) {
+                            integers.add(Integer.parseInt(trimmed));
                         }
                     }
-                } catch (IOException e) {
-                    return null;
                 }
+            } catch (IOException e) {
+                throw new UncheckedIOException("Failed to read data from location: " + read.getLocationPath(), e);
             }
-
-            if (integers != null) {
-                for (Integer value : integers) {
-                    if (value == null || value < 1 || value > 10000) {
-                        return null;
-                    }
-                }
-            }
-
-            return integers;
-        } catch (Exception e) {
-            return Collections.emptyList();
         }
+
+        if (integers != null) {
+            for (Integer value : integers) {
+                if (value == null || value < 1 || value > 10000) {
+                    throw new IllegalArgumentException("Input value out of valid range [1, 10000]: " + value);
+                }
+            }
+        }
+
+        return integers;
     }
 
     @Override
     public WriteResponse writeData(Data write) {
-        try{
-            if (processAPI != this) {
-                return processAPI.writeData(write);
-            }
-
-            if (write == null || write.getDataContent() == null) {
-                return buildWriteResponse(Collections.emptyList(), "Invalid Data object or null content.", "FAILURE");
-            }
-
-            List<Integer> content = write.getDataContent();
-            List<String> formattedLines = new ArrayList<>(content.size());
-            for (Integer value : content) {
-                formattedLines.add(String.valueOf(value));
-            }
-
-            String targetPath = (write.getDataId() != null && !write.getDataId().isBlank())
-                ? write.getDataId()
-                : defaultOutputPath;
-
-            boolean success = writeLinesToFile(targetPath, formattedLines, "\n");
-
-            return success
-                ? buildWriteResponse(content, "Successfully wrote data to " + targetPath, "SUCCESS")
-                : buildWriteResponse(Collections.emptyList(), "Failed to write data to " + targetPath, "FAILURE");
-        } catch (Exception e) {
-            return buildWriteResponse(Collections.emptyList(), "Write failed: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()), "FAILURE");
+        if (processAPI != this) {
+            return processAPI.writeData(write);
         }
+
+        if (write == null || write.getDataContent() == null) {
+            return buildWriteResponse(Collections.emptyList(), "Invalid Data object or null content.", "FAILURE");
+        }
+
+        List<Integer> content = write.getDataContent();
+        List<String> formattedLines = new ArrayList<>(content.size());
+        for (Integer value : content) {
+            formattedLines.add(String.valueOf(value));
+        }
+
+        String targetPath = (write.getDataId() != null && !write.getDataId().isBlank())
+            ? write.getDataId()
+            : defaultOutputPath;
+
+        boolean success = writeLinesToFile(targetPath, formattedLines, "\n");
+
+        return success
+            ? buildWriteResponse(content, "Successfully wrote data to " + targetPath, "SUCCESS")
+            : buildWriteResponse(Collections.emptyList(), "Failed to write data to " + targetPath, "FAILURE");
     }
 
     private boolean writeLinesToFile(String filePath, List<String> lines, String delimiter) {
