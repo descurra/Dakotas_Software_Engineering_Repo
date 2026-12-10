@@ -13,17 +13,25 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import project.api.computation.ConceptualAPIImplementation;
+import project.api.coordination.NetworkAPIImplementation;
+import project.api.coordination.UserCompEngAPI;
+import project.api.datastorage.ProcessAPIImplementation;
+
 public class TestMultiUser {
 	
 	// TODO 1: change the type of this variable to the name you're using for your @NetworkAPI
 	// interface
-	private ComputationCoordinator coordinator;
+	private UserCompEngAPI coordinator;
 	
 	@BeforeEach
-	public void initializeComputeEngine() {
+	public void initializeComputeEngine(UserCompEngAPI coordinator) {
 		//TODO 2: create an instance of the implementation of your @NetworkAPI; this is the component
 		// that the user will make requests to
 		// Store it in the 'coordinator' instance variable
+		ProcessAPIImplementation processAPI = new ProcessAPIImplementation();
+        ConceptualAPIImplementation conceptualAPI = new ConceptualAPIImplementation();
+		this.coordinator = new NetworkAPIImplementation(processAPI, conceptualAPI);
 	}
 
 	@Test
