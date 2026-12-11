@@ -1,7 +1,18 @@
-apply plugin: 'java'
+/*apply plugin: 'java'
 apply plugin: 'eclipse'
+id 'com.google.protobuf' version '0.9.4'*/
+
+plugins{
+	id 'java'
+    id 'eclipse'
+    id 'com.google.protobuf' version '0.9.4'
+}
 
 eclipse.project.name = 'Dakotas_Software_Engineering_Repo' 
+
+def grpcVersion = '1.59.1'
+def protobufVersion = '3.25.1'
+def protocVersion = protobufVersion
 
 sourceSets {
 	main {
@@ -14,6 +25,17 @@ sourceSets {
 	     srcDirs = ['test']
 	  }
 	 }
+
+	main {
+		proto {
+			srcDirs = ['protobuf']
+		}
+		java {
+			srcDirs = ['src',
+						'build/generated/source/proto/main/grpc',
+						'build/generated/source/proto/main/java']
+		}
+	}
 }
 
 repositories {
@@ -40,16 +62,8 @@ dependencies {
 
 test {
     useJUnitPlatform()
-
-	
 }
 
-plugins {
-	id 'com.google.protobuf' version '0.9.4'
-}
-def grpcVersion = '1.59.1'
-def protobufVersion = '3.25.1'
-def protocVersion = protobufVersion
 
 protobuf {
 	protoc { artifact = "com.google.protobuf:protoc:${protocVersion}" }
@@ -61,15 +75,3 @@ protobuf {
 	}
 }
 
-sourceSets {
-	main {
-		proto {
-			srcDirs = ['protobuf']
-		}
-		java {
-			srcDirs = ['src',
-						'build/generated/source/proto/main/grpc',
-						'build/generated/source/proto/main/java']
-		}
-	}
-}
