@@ -16,17 +16,6 @@ def protocVersion = protobufVersion
 
 sourceSets {
 	main {
-	  java {
-		srcDirs = ['src']
-	  }
-	}
-	test {
-	  java {
-	     srcDirs = ['test']
-	  }
-	 }
-
-	main {
 		proto {
 			srcDirs = ['protobuf']
 		}
@@ -36,6 +25,13 @@ sourceSets {
 						'build/generated/source/proto/main/java']
 		}
 	}
+	test {
+	  java {
+	     srcDirs = ['test']
+	  }
+	 }
+
+	
 }
 
 repositories {
