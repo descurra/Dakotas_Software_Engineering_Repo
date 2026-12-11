@@ -18,18 +18,21 @@ sourceSets {
 	main {
 		proto {
 			srcDirs = ['protobuf']
+			include '**/*.proto'
 		}
 		java {
-			srcDirs = ['src',
-						'build/generated/source/proto/main/grpc',
-						'build/generated/source/proto/main/java']
+			srcDirs = [
+				'src',
+				'build/generated/source/proto/main/grpc',
+				'build/generated/source/proto/main/java'
+			]
 		}
 	}
 	test {
-	  java {
-	     srcDirs = ['test']
-	  }
-	 }
+		java {
+			srcDirs = ['test']
+		}
+	}
 
 	
 }
@@ -69,5 +72,9 @@ protobuf {
 	generateProtoTasks {
 		all()*.plugins { grpc {} }
 	}
+
+
 }
+
+
 
