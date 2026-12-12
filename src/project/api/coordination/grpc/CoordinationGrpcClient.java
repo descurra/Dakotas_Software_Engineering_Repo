@@ -11,11 +11,11 @@ import io.grpc.InsecureChannelCredentials;
 import io.grpc.ManagedChannel;
 import io.grpc.StatusRuntimeException;
 
-public class GrpcClient { 
+public class CoordinationGrpcClient { 
     private final ManagedChannel channel;
     private final NetworkComputeServiceGrpc.NetworkComputeServiceBlockingStub blockingStub;
 
-    public GrpcClient(String host, int port) {
+    public CoordinationGrpcClient(String host, int port) {
         this.channel = Grpc.newChannelBuilderForAddress(host, port, InsecureChannelCredentials.create()).build();
         this.blockingStub = NetworkComputeServiceGrpc.newBlockingStub(channel);
     }
@@ -50,7 +50,7 @@ public class GrpcClient {
         String host = args.length > 0 ? args[0] : "localhost";
         int port = args.length > 1 ? Integer.parseInt(args[1]) : 50051;
 
-        GrpcClient client = new GrpcClient(host, port);
+        CoordinationGrpcClient client = new CoordinationGrpcClient(host, port);
 
         try (Scanner scanner = new Scanner(System.in)) {
             System.out.println("=== Compute Engine Client ===");

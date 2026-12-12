@@ -226,4 +226,8 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
         }
         return null;
     }
+
+    public void shutdown() {
+        executorService.shutdown();
+    }
 }
