@@ -1,19 +1,40 @@
-apply plugin: 'java'
+/*apply plugin: 'java'
 apply plugin: 'eclipse'
+id 'com.google.protobuf' version '0.9.4'*/
+
+plugins{
+	id 'java'
+    id 'eclipse'
+    id 'com.google.protobuf' version '0.9.4'
+}
 
 eclipse.project.name = 'Dakotas_Software_Engineering_Repo' 
 
+def grpcVersion = '1.59.1'
+def protobufVersion = '3.25.1'
+def protocVersion = protobufVersion
+
 sourceSets {
 	main {
-	  java {
-		srcDirs = ['src']
-	  }
+		proto {
+			srcDirs = ['protobuf']
+			include '**/*.proto'
+		}
+		java {
+			srcDirs = [
+				'src',
+				'build/generated/source/proto/main/grpc',
+				'build/generated/source/proto/main/java'
+			]
+		}
 	}
 	test {
-	  java {
-	     srcDirs = ['test']
-	  }
-	 }
+		java {
+			srcDirs = ['test']
+		}
+	}
+
+	
 }
 
 repositories {
@@ -27,10 +48,37 @@ dependencies {
 
 	//implement spoon
 	testImplementation('fr.inria.gforge.spoon:spoon-core:10.4.0')
+
+	//configuring protobuf
+	implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+	implementation "io.grpc:grpc-services:${grpcVersion}"
+	implementation "io.grpc:grpc-stub:${grpcVersion}"
+	compileOnly "org.apache.tomcat:annotations-api:6.0.53"
+	runtimeOnly "io.grpc:grpc-netty-shaded:${grpcVersion}"
+	testImplementation "io.grpc:grpc-testing:${grpcVersion}"
+	testImplementation "io.grpc:grpc-inprocess:${grpcVersion}"
 }
 
 test {
     useJUnitPlatform()
-
-	
 }
+
+
+protobuf {
+	protoc { artifact = "com.google.protobuf:protoc:${protocVersion}" }
+	plugins {
+		grpc { artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}" }
+	}
+	generateProtoTasks {
+		all()*.plugins { grpc {} }
+	}
+
+
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('generateProto')
+}
+
+
+

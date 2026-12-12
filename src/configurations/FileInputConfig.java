@@ -43,4 +43,8 @@ public class FileInputConfig implements InputConfig {
     public String getFileName() {
         return fileName;
     }
+
+    public String getFilePath() {
+        return new File(fileName).getAbsolutePath();
+    }
 }

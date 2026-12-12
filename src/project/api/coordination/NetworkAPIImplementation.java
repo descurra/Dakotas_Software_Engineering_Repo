@@ -2,11 +2,10 @@ package project.api.coordination;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -30,7 +29,7 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
     private final CompEngDatastoreAPI processAPI;
     private final JobHandleCalcAPI conceptualAPI;
 
-    private final Map<UUID, JobRequest> validatedJobs = new HashMap<>();
+    private final Map<UUID, JobRequest> validatedJobs = new ConcurrentHashMap<>();
 
     private final ExecutorService executorService;
 
@@ -120,29 +119,30 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
             }
 
             List<Future<String>> callsInOrder = new ArrayList<>(inputs.size());
-            for(Integer input : inputs){
-                if (input == null){
+            for (Integer input : inputs) {
+                if (input == null) {
                     throw new IllegalArgumentException("Can't have null integers.");
-
                 }
-                callsInOrder.add(executorService.submit(() -> computeSingleInput(input)));
+                final int value = input;
+                callsInOrder.add(executorService.submit(() -> computeSingleInput(value)));
             }
 
             List<String> computedResults = new ArrayList<>(inputs.size());
-            for (Integer input : inputs) {
-                if (input == null) {
-                    throw new IllegalArgumentException("Input file cannot contain null integers.");
-                }
-
-                Solution solution = conceptualAPI.computeResult(buildComputation(input));
-                if (solution == null || "FAILURE".equalsIgnoreCase(solution.getStatus())) {
-                    String errorMsg = solution != null ? solution.getMessage() : "ConceptualAPI returned null solution.";
-                    throw new IllegalStateException(errorMsg);
-                }
-
-                List<Integer> output = solution.getOutput();
-                if (output != null && !output.isEmpty()) {
-                    computedResults.add(String.valueOf(output.get(0)));
+            for (Future<String> future : callsInOrder) {
+                try {
+                    String result = future.get();
+                    if (result != null) {
+                        computedResults.add(result);
+                    }
+                } catch (java.util.concurrent.ExecutionException e) {
+                    Throwable cause = e.getCause();
+                    if (cause instanceof RuntimeException runtimeException) {
+                        throw runtimeException;
+                    }
+                    throw new IllegalStateException(cause != null ? cause.getMessage() : e.getMessage(), cause);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("Computation interrupted.", e);
                 }
             }
 
@@ -225,5 +225,9 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
             return String.valueOf(output.get(0));
         }
         return null;
+    }
+
+    public void shutdown() {
+        executorService.shutdown();
     }
 }
