@@ -2,11 +2,10 @@ package project.api.coordination;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -30,7 +29,7 @@ public class NetworkAPIImplementation implements UserCompEngAPI {
     private final CompEngDatastoreAPI processAPI;
     private final JobHandleCalcAPI conceptualAPI;
 
-    private final Map<UUID, JobRequest> validatedJobs = new HashMap<>();
+    private final Map<UUID, JobRequest> validatedJobs = new ConcurrentHashMap<>();
 
     private final ExecutorService executorService;
 

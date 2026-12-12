@@ -2,10 +2,10 @@ package project.api.computation;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import project.api.computation.calculate.Solution;
 import project.api.computation.jobhandler.Computation;
@@ -16,7 +16,7 @@ public class ConceptualAPIImplementation implements JobHandleCalcAPI {
     private static final int MAX_PERIMETER = 10000;
 
     private final JobHandleCalcAPI conceptualAPI;
-    private final Map<UUID, Integer> intermediateComputations = new HashMap<>();
+    private final Map<UUID, Integer> intermediateComputations = new ConcurrentHashMap<>();
 
     public ConceptualAPIImplementation(JobHandleCalcAPI conceptualAPI) {
         if (conceptualAPI == null) {
