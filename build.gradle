@@ -76,5 +76,9 @@ protobuf {
 
 }
 
+tasks.named('compileJava') {
+    dependsOn tasks.named('generateProto')
+}
+
 
 
